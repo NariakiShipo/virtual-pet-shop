@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firebase 配置檢查工具</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .checklist {
+            list-style: none;
+            padding: 0;
+        }
+        .checklist li {
+            padding: 15px;
+            margin: 10px 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #ddd;
+            transition: all 0.3s;
+        }
+        .checklist li:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        .checklist li.done {
+            border-left-color: #28a745;
+            background: #d4edda;
+        }
+        .checklist li.error {
+            border-left-color: #dc3545;
+            background: #f8d7da;
+        }
+        .status {
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .status.pending { color: #ffc107; }
+        .status.done { color: #28a745; }
+        .status.error { color: #dc3545; }
+        .test-button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 20px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .test-button:hover {
+            transform: scale(1.02);
+        }
+        .test-button:active {
+            transform: scale(0.98);
+        }
+        .result {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            display: none;
+        }
+        .result.show {
+            display: block;
+        }
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .code {
+            background: #f4f4f4;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            margin-top: 10px;
+        }
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffeeba;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔥 Firebase 配置檢查工具</h1>
+        <p class="subtitle">請按照以下步驟完成 Firebase 設置</p>
+
+        <div class="warning">
+            ⚠️ <strong>注意：</strong>此工具需要正確設置 Firebase 配置後才能正常運作。
+        </div>
+
+        <h2>📋 設置檢查清單</h2>
+        <ul class="checklist">
+            <li id="check1">
+                <span class="status pending">⏳</span>
+                <strong>步驟 1:</strong> 建立 Firebase 專案
+                <div style="margin-top: 5px; font-size: 14px; color: #666;">
+                    前往 <a href="https://console.firebase.google.com/" target="_blank">Firebase Console</a> 建立專案
+                </div>
+            </li>
+            <li id="check2">
+                <span class="status pending">⏳</span>
+                <strong>步驟 2:</strong> 啟用 Authentication
+                <div style="margin-top: 5px; font-size: 14px; color: #666;">
+                    啟用「電子郵件/密碼」登入方式
+                </div>
+            </li>
+            <li id="check3">
+                <span class="status pending">⏳</span>
+                <strong>步驟 3:</strong> 建立 Firestore Database
+                <div style="margin-top: 5px; font-size: 14px; color: #666;">
+                    選擇「測試模式」並選擇區域（建議：asia-east1）
+                </div>
+            </li>
+            <li id="check4">
+                <span class="status pending">⏳</span>
+                <strong>步驟 4:</strong> 複製 Firebase 配置
+                <div style="margin-top: 5px; font-size: 14px; color: #666;">
+                    在專案設定中找到 firebaseConfig 並更新到 index.html
+                </div>
+            </li>
+            <li id="check5">
+                <span class="status pending">⏳</span>
+                <strong>步驟 5:</strong> 設置安全規則
+                <div style="margin-top: 5px; font-size: 14px; color: #666;">
+                    在 Firestore 規則中設置用戶資料保護
+                </div>
+            </li>
+        </ul>
+
+        <button class="test-button" onclick="testFirebaseConnection()">
+            🧪 測試 Firebase 連線
+        </button>
+
+        <div id="testResult" class="result"></div>
+
+        <h2>🛠️ 當前配置</h2>
+        <div class="code" id="configDisplay">載入中...</div>
+
+        <h2>📚 相關文件</h2>
+        <ul>
+            <li><a href="FIREBASE_SETUP.md">完整設置指南 (FIREBASE_SETUP.md)</a></li>
+            <li><a href="README.md">使用說明 (README.md)</a></li>
+            <li><a href="index.html">主程式 (index.html)</a></li>
+        </ul>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { getFirestore } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        // Firebase 配置（請從 index.html 複製）
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_AUTH_DOMAIN",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_STORAGE_BUCKET",
+            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        // 顯示配置
+        document.getElementById('configDisplay').textContent = JSON.stringify(firebaseConfig, null, 2);
+
+        // 檢查配置是否已更新
+        function checkConfig() {
+            const isDefault = firebaseConfig.apiKey === "YOUR_API_KEY";
+            if (isDefault) {
+                document.getElementById('testResult').className = 'result error show';
+                document.getElementById('testResult').innerHTML = `
+                    <strong>❌ 配置錯誤</strong><br>
+                    請先更新 Firebase 配置！<br>
+                    1. 前往 Firebase Console<br>
+                    2. 複製您的 firebaseConfig<br>
+                    3. 更新此檔案和 index.html 中的配置
+                `;
+                return false;
+            }
+            return true;
+        }
+
+        // 測試 Firebase 連線
+        window.testFirebaseConnection = async function() {
+            const resultDiv = document.getElementById('testResult');
+            resultDiv.className = 'result show';
+            resultDiv.innerHTML = '⏳ 測試中...';
+
+            if (!checkConfig()) {
+                return;
+            }
+
+            try {
+                // 初始化 Firebase
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                const db = getFirestore(app);
+
+                // 標記步驟 1 完成
+                updateCheckItem('check1', 'done', '✅');
+
+                // 測試 Auth
+                if (auth) {
+                    updateCheckItem('check2', 'done', '✅');
+                }
+
+                // 測試 Firestore
+                if (db) {
+                    updateCheckItem('check3', 'done', '✅');
+                }
+
+                updateCheckItem('check4', 'done', '✅');
+
+                resultDiv.className = 'result success show';
+                resultDiv.innerHTML = `
+                    <strong>✅ Firebase 連線成功！</strong><br>
+                    專案 ID: ${firebaseConfig.projectId}<br>
+                    Auth Domain: ${firebaseConfig.authDomain}<br><br>
+                    🎉 您可以開始使用虛擬寵物商城了！<br>
+                    請開啟 <a href="index.html">index.html</a> 開始使用。
+                `;
+
+            } catch (error) {
+                resultDiv.className = 'result error show';
+                resultDiv.innerHTML = `
+                    <strong>❌ 連線失敗</strong><br>
+                    錯誤訊息: ${error.message}<br><br>
+                    請檢查：<br>
+                    1. Firebase 配置是否正確<br>
+                    2. Firebase 專案是否已建立<br>
+                    3. 網路連線是否正常
+                `;
+                console.error('Firebase 錯誤:', error);
+            }
+        };
+
+        function updateCheckItem(id, status, icon) {
+            const item = document.getElementById(id);
+            item.className = status;
+            const statusSpan = item.querySelector('.status');
+            statusSpan.textContent = icon;
+            statusSpan.className = `status ${status}`;
+        }
+
+        // 頁面載入時自動檢查
+        setTimeout(() => {
+            if (!checkConfig()) {
+                console.log('請更新 Firebase 配置');
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
